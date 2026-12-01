@@ -1,6 +1,9 @@
 package com.suzannadias.finflow.service;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
@@ -8,6 +11,7 @@ import com.suzannadias.finflow.exception.TransactionNotFoundException;
 import com.suzannadias.finflow.model.Transaction;
 import com.suzannadias.finflow.model.TransactionType;
 import com.suzannadias.finflow.repository.TransactionRepository;
+import com.suzannadias.flinflow.dto.SummaryResponse;
 
 @Service
 public class TransactionService {
@@ -52,5 +56,23 @@ public class TransactionService {
     public void delete(Long id) {
         findById(id);
         repository.deleteById(id);
+    }
+    public SummaryResponse summary() {
+        List<Transaction> all = repository.findAll();
+
+        BigDecimal income = BigDecimal.ZERO;
+        BigDecimal expense = BigDecimal.ZERO;
+        Map<String, BigDecimal> byCategory = new HashMap<>();
+
+        for (Transaction t : all) {
+            if (t.getType() == TransactionType.INCOME) {
+                income = income.add(t.getAmount());
+            } else {
+                expense = expense.add(t.getAmount());
+                byCategory.merge(t.getCategory(), t.getAmount(), BigDecimal::add);
+            }
+        }
+
+        return new SummaryResponse(income, expense, income.subtract(expense), byCategory);
     }
 }
