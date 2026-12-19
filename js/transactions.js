@@ -1,12 +1,14 @@
-// Este arquivo cuida da lógica das transações: criar, editar, excluir e calcular totais
+// Lista de transações. Começa vazia e é preenchida com os dados da API
+let transacoes = [];
 
-// Lista de transações. Começa carregando o que já estava salvo (usa a função do storage.js)
-let transacoes = carregarTransacoes();
+// Carrega as transações da API (chamar uma vez quando a página abrir)
+async function iniciarTransacoes() {
+    transacoes = await carregarTransacoes();
+}
 
 // Cria e adiciona uma nova transação
-function adicionarTransacao(descricao, valor, categoria, tipo) {
+async function adicionarTransacao(descricao, valor, categoria, tipo) {
     const novaTransacao = {
-        id: Date.now(),
         descricao: descricao,
         valor: valor,
         categoria: categoria,
@@ -14,21 +16,21 @@ function adicionarTransacao(descricao, valor, categoria, tipo) {
         data: new Date().toLocaleDateString("pt-BR")
     };
 
-    transacoes.push(novaTransacao);
-    salvarTransacoes(transacoes);
+    const transacaoSalva = await criarTransacaoApi(novaTransacao);
+    transacoes.push(transacaoSalva);
 }
 
 // Exclui uma transação pelo id
-function excluirTransacao(id) {
+async function excluirTransacao(id) {
+    await excluirTransacaoApi(id);
+
     transacoes = transacoes.filter(function (transacao) {
         return transacao.id !== id;
     });
-
-    salvarTransacoes(transacoes);
 }
 
 // Edita uma transação existente, encontrando ela pelo id
-function editarTransacao(id, dadosNovos) {
+async function editarTransacao(id, dadosNovos) {
     const indice = transacoes.findIndex(function (transacao) {
         return transacao.id === id;
     });
@@ -38,9 +40,8 @@ function editarTransacao(id, dadosNovos) {
         return;
     }
 
-    // Troca os dados, mas mantém o id e a data originais
-    transacoes[indice] = {
-        id: transacoes[indice].id,
+    // Troca os dados, mas mantém a data original
+    const transacaoAtualizada = {
         descricao: dadosNovos.descricao,
         valor: dadosNovos.valor,
         categoria: dadosNovos.categoria,
@@ -48,8 +49,9 @@ function editarTransacao(id, dadosNovos) {
         data: transacoes[indice].data
     };
 
-    salvarTransacoes(transacoes);
+    transacoes[indice] = await atualizarTransacaoApi(id, transacaoAtualizada);
 }
+
 
 // Calcula saldo, total de receitas e total de despesas
 function calcularTotais() {

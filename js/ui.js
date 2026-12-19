@@ -1,7 +1,6 @@
 // ui.js
 
 // Este arquivo cuida só de atualizar o que aparece na tela
-
 const nomesCategorias = {
     alimentacao: "Alimentação",
     transporte: "Transporte",
@@ -20,7 +19,8 @@ let graficoCategorias = null;
 const corpoTabela = document.getElementById("lista-transacoes");
 const listaCategoriasEl = document.getElementById("lista-categorias");
 const filtroTipoEl = document.getElementById("filtro-tipo");
-const filtroCategoriaEl =document.getElementById("filtro-categoria")
+const filtroCategoriaEl = document.getElementById("filtro-categoria");
+
 // Atualiza tudo na tela de uma vez
 function atualizarTela() {
     atualizarCards();
@@ -99,19 +99,21 @@ function atualizarTabela() {
     corpoTabela.innerHTML = "";
 
     let transacoesFiltradas = transacoes;
-    if(filtroTipoEl.value !== "all"){
-        console.log("Tem filtro:", filtroTipoEl.value);
-    
-        transacoesFiltradas= transacoes.filter(function(transacao){
-        return transacao.tipo === filtroTipoEl.value;
-    });
+
+    if (filtroTipoEl.value !== "all") {
+        transacoesFiltradas = transacoes.filter(function (transacao) {
+            return transacao.tipo === filtroTipoEl.value;
+        });
     }
-    if(filtroCategoriaEl.value !== "all"){
-        transacoesFiltradas = transacoesFiltradas.filter(function (transacao){
+
+    if (filtroCategoriaEl.value !== "all") {
+        transacoesFiltradas = transacoesFiltradas.filter(function (transacao) {
             return transacao.categoria === filtroCategoriaEl.value;
         });
     }
-const transacoesOrdenadas = [...transacoesFiltradas].reverse();
+
+    const transacoesOrdenadas = [...transacoesFiltradas].reverse();
+
     transacoesOrdenadas.forEach(function (transacao) {
         const linha = document.createElement("tr");
 
@@ -123,7 +125,8 @@ const transacoesOrdenadas = [...transacoesFiltradas].reverse();
             <td>${transacao.descricao}</td>
             <td>${nomesCategorias[transacao.categoria]}</td>
             <td>${textoTipo}</td>
-<td class="valor-tabela ${corValor}">${sinal} ${formatarMoeda(transacao.valor)}</td>            <td>${transacao.data}</td>
+            <td class="valor-tabela ${corValor}">${sinal} ${formatarMoeda(transacao.valor)}</td>
+            <td>${transacao.data}</td>
             <td>
                 <button class="botao-editar" data-id="${transacao.id}">✏️</button>
                 <button class="botao-excluir" data-id="${transacao.id}">🗑️</button>
@@ -135,9 +138,16 @@ const transacoesOrdenadas = [...transacoesFiltradas].reverse();
 
     // Clique de excluir
     document.querySelectorAll(".botao-excluir").forEach(function (botao) {
-        botao.addEventListener("click", function () {
+        botao.addEventListener("click", async function () {
             const id = Number(botao.getAttribute("data-id"));
-            excluirTransacao(id);
+
+            try {
+                await excluirTransacao(id);
+            } catch (erro) {
+                alert("Erro ao excluir: " + erro.message);
+                return;
+            }
+
             atualizarTela();
         });
     });
@@ -150,10 +160,12 @@ const transacoesOrdenadas = [...transacoesFiltradas].reverse();
         });
     });
 }
-filtroTipoEl.addEventListener("change", function(){
+
+filtroTipoEl.addEventListener("change", function () {
     atualizarTabela();
 });
-filtroCategoriaEl.addEventListener("change", function(){
+
+filtroCategoriaEl.addEventListener("change", function () {
     atualizarTabela();
 });
 

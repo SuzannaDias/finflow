@@ -512,3 +512,6 @@ body.tema-escuro .filtro select {
     width: 100%;
     overflow-x: auto;
 }
+.tabela {
+    min-width: 700px;
+}

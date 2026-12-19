@@ -33,8 +33,7 @@ btnDespesa.addEventListener("click", function () {
     btnReceita.classList.remove("ativo");
 });
 
-// Quando o formulário é enviado (serve tanto pra criar quanto pra editar)
-form.addEventListener("submit", function (evento) {
+form.addEventListener("submit", async function (evento) {
     evento.preventDefault(); // impede a página de recarregar
 
     const descricao = inputDescricao.value.trim();
@@ -57,19 +56,24 @@ form.addEventListener("submit", function (evento) {
         return;
     }
 
-    if (idEmEdicao === null) {
-        // Modo criar: não tem id em edição, então é transação nova
-        adicionarTransacao(descricao, valor, categoria, tipoSelecionado);
-    } else {
-        // Modo editar: já existe um id guardado, então atualiza aquela transação
-        editarTransacao(idEmEdicao, {
-            descricao: descricao,
-            valor: valor,
-            categoria: categoria,
-            tipo: tipoSelecionado
-        });
+    try {
+        if (idEmEdicao === null) {
+            // Modo criar: não tem id em edição, então é transação nova
+            await adicionarTransacao(descricao, valor, categoria, tipoSelecionado);
+        } else {
+            // Modo editar: já existe um id guardado, então atualiza aquela transação
+            await editarTransacao(idEmEdicao, {
+                descricao: descricao,
+                valor: valor,
+                categoria: categoria,
+                tipo: tipoSelecionado
+            });
 
-        sairDoModoEdicao();
+            sairDoModoEdicao();
+        }
+    } catch (erro) {
+        alert("Erro ao salvar: " + erro.message + ". A API está rodando?");
+        return;
     }
 
     atualizarTela();
@@ -135,5 +139,15 @@ themeToggle.addEventListener("click", function () {
     }
 });
 
-// Primeira renderização, ao abrir a página
-atualizarTela();
+// Primeira renderização: busca as transações na API e desenha a tela
+async function iniciarApp() {
+    try {
+        await iniciarTransacoes();
+    } catch (erro) {
+        alert("Não consegui conectar na API. Ela está rodando?");
+    }
+
+    atualizarTela();
+}
+
+iniciarApp();
