@@ -7,11 +7,11 @@ import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
+import com.suzannadias.finflow.dto.SummaryResponse;
 import com.suzannadias.finflow.exception.TransactionNotFoundException;
 import com.suzannadias.finflow.model.Transaction;
 import com.suzannadias.finflow.model.TransactionType;
 import com.suzannadias.finflow.repository.TransactionRepository;
-import com.suzannadias.flinflow.dto.SummaryResponse;
 
 @Service
 public class TransactionService {

@@ -14,10 +14,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.suzannadias.finflow.dto.SummaryResponse;
 import com.suzannadias.finflow.model.Transaction;
 import com.suzannadias.finflow.model.TransactionType;
 import com.suzannadias.finflow.service.TransactionService;
-import com.suzannadias.flinflow.dto.SummaryResponse;
 
 import jakarta.validation.Valid;
 

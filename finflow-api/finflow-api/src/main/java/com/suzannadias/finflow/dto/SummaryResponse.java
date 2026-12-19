@@ -1,4 +1,4 @@
-package com.suzannadias.flinflow.dto;
+package com.suzannadias.finflow.dto;
 
 import java.math.BigDecimal;
 import java.util.Map;
